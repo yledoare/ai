@@ -1,0 +1,30 @@
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:5b22b94a6a736a40bfbff13e8de2caf3f5dca5d24feba30fff38fa5d509a6c41
+    container_name: llama-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/models:ro
+    command:
+      - -m
+      - /models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8080"
+      - --ctx-size
+      - "4096"
+      - --threads
+      - "8"
+      - --n-gpu-layers
+      - "0"
+      - --alias
+      - qwen2.5-1.5b
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
