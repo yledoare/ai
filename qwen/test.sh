@@ -1,15 +1,7 @@
+#!/bin/bash
 
-if [ ! -e models/qwen2.5-1.5b-instruct-q4_k_m.gguf ]
-then
-curl -L --fail -o models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-  https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf
-fi
-
-docker-compose up -d
-
-sleep 5
-curl -fsS http://localhost:8080/health
-
+function test-completion()
+{
 curl -fsS http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
@@ -36,3 +28,27 @@ curl -fsS http://localhost:8080/v1/chat/completions \
     },
     "max_tokens": 120
   }'
+}
+
+if [ ! -e models/qwen2.5-1.5b-instruct-q4_k_m.gguf ]
+then
+curl -L --fail -o models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+  https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf
+fi
+
+docker-compose up -d llama-server-cpu
+sleep 5
+#curl -fsS http://localhost:8080/health
+test-completion
+docker stop llama-server-cpu
+
+
+docker-compose up -d llama-server-vulkan
+sleep 5
+test-completion
+docker stop llama-server-vulkan
+
+docker-compose up -d llama-server-nvidia
+sleep 5
+test-completion
+docker stop llama-server-nvidia

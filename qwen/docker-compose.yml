@@ -1,7 +1,15 @@
 services:
-  llama-server:
-    image: ghcr.io/ggml-org/llama.cpp:server@sha256:5b22b94a6a736a40bfbff13e8de2caf3f5dca5d24feba30fff38fa5d509a6c41
-    container_name: llama-server
+
+  llama-server-nvidia:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:72ca3a0323ec891af9332afc8d501396557a45eca2b1b3712828d5cf57e36743
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    container_name: llama-server-nvidia
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -21,7 +29,58 @@ services:
       - --n-gpu-layers
       - "0"
       - --alias
-      - qwen2.5-1.5b
+      - qwen2.5-1.5b-nvidia
+
+  llama-server-vulkan:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:d3f031d5c6bc815174acc05b4cd960e989df6fca600f703028dca21c33896bd1
+    devices:
+      - /dev/dri:/dev/dri  
+    container_name: llama-server-vulkan
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/models:ro
+    command:
+      - -m
+      - /models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8080"
+      - --ctx-size
+      - "4096"
+      - --threads
+      - "8"
+      - --n-gpu-layers
+      - "0"
+      - --alias
+      - qwen2.5-1.5b-vulkan
+
+  llama-server-cpu:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:5b22b94a6a736a40bfbff13e8de2caf3f5dca5d24feba30fff38fa5d509a6c41
+    container_name: llama-server-cpu
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/models:ro
+    command:
+      - -m
+      - /models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8080"
+      - --ctx-size
+      - "4096"
+      - --threads
+      - "8"
+      - --n-gpu-layers
+      - "0"
+      - --alias
+      - qwen2.5-1.5b-cpu
+
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
       interval: 10s
