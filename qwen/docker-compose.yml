@@ -1,7 +1,7 @@
 services:
 
   llama-server-nvidia:
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:72ca3a0323ec891af9332afc8d501396557a45eca2b1b3712828d5cf57e36743
+    image: ghcr.io/ggml-org/llama.cpp:light-cuda
     deploy:
       resources:
         reservations:
@@ -32,7 +32,7 @@ services:
       - qwen2.5-1.5b-nvidia
 
   llama-server-vulkan:
-    image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:d3f031d5c6bc815174acc05b4cd960e989df6fca600f703028dca21c33896bd1
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
     devices:
       - /dev/dri:/dev/dri  
     container_name: llama-server-vulkan
@@ -58,7 +58,7 @@ services:
       - qwen2.5-1.5b-vulkan
 
   llama-server-cpu:
-    image: ghcr.io/ggml-org/llama.cpp:server@sha256:5b22b94a6a736a40bfbff13e8de2caf3f5dca5d24feba30fff38fa5d509a6c41
+    image: ghcr.io/ggml-org/llama.cpp:server
     container_name: llama-server-cpu
     restart: unless-stopped
     ports:

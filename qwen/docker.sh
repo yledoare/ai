@@ -33,20 +33,27 @@ curl -fsS http://localhost:8080/v1/chat/completions \
   }'
 }
 
+if [ "$1" = "cpu" ] || [ "$1" = "" ]
+then
+  $COMPOSE up -d llama-server-cpu
+  sleep 5
+  #curl -fsS http://localhost:8080/health
+  test-completion
+  $COMPOSE stop llama-server-cpu
+fi
 
-$COMPOSE up -d llama-server-cpu
-sleep 5
-#curl -fsS http://localhost:8080/health
-test-completion
-$COMPOSE stop llama-server-cpu
+if [ "$1" = "vulkan" ]
+then
+  $COMPOSE up -d llama-server-vulkan
+  sleep 5
+  test-completion
+  $COMPOSE stop llama-server-vulkan
+fi
 
-
-$COMPOSE up -d llama-server-vulkan
-sleep 5
-test-completion
-$COMPOSE stop llama-server-vulkan
-
-#$COMPOSE up -d llama-server-nvidia
-#sleep 5
-#test-completion
-#$COMPOSE stop llama-server-nvidia
+if [ "$1" = "nvidia" ]
+then
+  $COMPOSE up -d llama-server-nvidia
+  sleep 5
+  test-completion
+  $COMPOSE stop llama-server-nvidia
+fi
