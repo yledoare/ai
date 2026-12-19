@@ -87,3 +87,14 @@ services:
       timeout: 5s
       retries: 6
       start_period: 30s
+
+  test:
+    image: nvidia/cuda:12.9.0-base-ubuntu22.04
+    command: nvidia-smi
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -35,6 +35,7 @@ curl -fsS http://localhost:8080/v1/chat/completions \
 
 if [ "$1" = "cpu" ] || [ "$1" = "" ]
 then
+  echo $COMPOSE up -d llama-server-cpu
   $COMPOSE up -d llama-server-cpu
   sleep 5
   #curl -fsS http://localhost:8080/health
@@ -56,4 +57,11 @@ then
   sleep 5
   test-completion
   $COMPOSE stop llama-server-nvidia
+fi
+
+if [ "$1" = "test" ]
+then
+  $COMPOSE up -d test
+  sleep 5
+  $COMPOSE stop test
 fi
